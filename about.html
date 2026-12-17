@@ -10,7 +10,32 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="circletrans.css">
-  <link rel="stylesheet" href="responsive-core.css">
+  <script>
+    (function () {
+      try {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var raw = sessionStorage.getItem('zl-transition-origin');
+        var navEntries = window.performance && window.performance.getEntriesByType ? window.performance.getEntriesByType('navigation') : [];
+        var isBackForward = navEntries.length > 0 && navEntries[0].type === 'back_forward';
+        var isFreshOrigin = false;
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.ts && (Date.now() - parsed.ts) < 5000) {
+            isFreshOrigin = true;
+          } else {
+            sessionStorage.removeItem('zl-transition-origin');
+          }
+        }
+        if (isFreshOrigin || isBackForward) {
+          document.documentElement.classList.add('zl-entering');
+          setTimeout(function () {
+            document.documentElement.classList.remove('zl-entering');
+          }, 1200);
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/responsive-core.css">
 
   <style>
     * {
@@ -300,7 +325,7 @@
   <!-- NAVBAR -->
   <nav class="navbar" id="navbar">
     <a href="index.html" class="logo" aria-label="ZooLoop Home">
-      <img src="ZooLoopTRANS.png" alt="ZooLoop Logo">
+      <img src="assets/images/ZooLoopTRANS.png" alt="ZooLoop Logo">
     </a>
 
     <ul class="nav-links">
@@ -336,7 +361,7 @@
     <!-- Founder -->
     <div class="leader founder-card">
       <div class="leader-image">
-        <img src="Founder.jpeg" alt="Founder - Janagan A">
+        <img src="assets/images/Founder.jpeg" alt="Founder - Janagan A">
       </div>
       <div class="leader-content">
         <h2>Mr. Janagan A</h2>
@@ -353,7 +378,7 @@
     <!-- Co-Founder -->
     <div class="leader cofounder-card">
       <div class="leader-image">
-        <img src="COFOUNDER.jpeg" alt="Co-Founder">
+        <img src="assets/images/COFOUNDER.jpeg" alt="Co-Founder">
       </div>
       <div class="leader-content">
         <h2>Co-Founder</h2>
@@ -381,7 +406,7 @@
     </div>
 
     <div class="team-image">
-      <img src="ZOOLOOPTEAM.jpeg" alt="ZooLoop Team">
+      <img src="assets/images/ZOOLOOPTEAM.jpeg" alt="ZooLoop Team">
     </div>
   </section>
 
@@ -430,7 +455,7 @@
     </div>
   </footer>
 
-  <script src="nav.js"></script>
+  <script src="assets/js/nav.js"></script>
 </body>
 
 </html>
