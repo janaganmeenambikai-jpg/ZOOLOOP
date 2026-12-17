@@ -1,38 +1,105 @@
 /* ============================================================
-   ZooLoop — Circle Reveal Page Transition
+   ZooLoop — Soft Matte Circle Page Transition
    Shared across all pages: index, about, product,
    product-details, achievements, contact
    ============================================================ */
 
+/* Prevent a 1-frame flash before nav.js mounts the transition disc on entry */
+html.zl-entering body {
+    opacity: 0;
+}
+
+html.zl-entering::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: #f3f4f6;
+    z-index: 999998;
+    pointer-events: none;
+}
+
 .circle-transition-overlay {
     position: fixed;
     inset: 0;
-    background: #0d0d0d;
     z-index: 999999;
     pointer-events: none;
-
-    /* Position of the circle's center — set dynamically via JS */
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
     --cx: 50%;
     --cy: 50%;
-
-    clip-path: circle(0% at var(--cx) var(--cy));
-    -webkit-clip-path: circle(0% at var(--cx) var(--cy));
+    --cdiam: 300vmax;
 }
 
-.circle-transition-overlay.is-animating {
-    transition: clip-path 0.4s cubic-bezier(.4, 0, .2, 1),
-                -webkit-clip-path 0.4s cubic-bezier(.4, 0, .2, 1);
+.circle-transition-overlay.is-visible {
+    visibility: visible;
+    opacity: 1;
 }
 
-/* "covered" = circle has grown to swallow the whole viewport */
+.circle-transition-disc {
+    position: absolute;
+    left: var(--cx, 50%);
+    top: var(--cy, 50%);
+    width: var(--cdiam, 300vmax);
+    height: var(--cdiam, 300vmax);
+    border-radius: 50%;
+    pointer-events: none;
+
+    /* Clean, minimal matte neutral tones matching ZooLoop's light palette */
+    background: radial-gradient(
+        circle at center,
+        #f7f8fa 0%,
+        #f3f4f6 38%,
+        #ebedf0 62%,
+        rgba(235, 237, 240, 0.92) 73%,
+        rgba(235, 237, 240, 0.5) 84%,
+        rgba(235, 237, 240, 0) 100%
+    );
+
+    /* Subtle edge softness without glassmorphism or backdrop-filter */
+    filter: blur(12px);
+    transform: translate3d(-50%, -50%, 0) scale(0.001);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.circle-transition-overlay.is-animating.is-leaving .circle-transition-disc {
+    transition:
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.16s ease-out;
+}
+
+.circle-transition-overlay.is-animating.is-entering .circle-transition-disc {
+    transition:
+        transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease-in 0.24s;
+}
+
+/* "is-covered" = matte circle has expanded to cover the viewport */
 .circle-transition-overlay.is-covered {
-    clip-path: circle(150% at var(--cx) var(--cy));
-    -webkit-clip-path: circle(150% at var(--cx) var(--cy));
+    visibility: visible;
+    opacity: 1;
+}
+
+.circle-transition-overlay.is-covered .circle-transition-disc {
+    transform: translate3d(-50%, -50%, 0) scale(1);
+    opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html.zl-entering body {
+        opacity: 1;
+    }
+
+    html.zl-entering::after {
+        display: none;
+    }
+
     .circle-transition-overlay,
-    .circle-transition-overlay.is-animating {
+    .circle-transition-disc,
+    .circle-transition-overlay.is-animating.is-leaving .circle-transition-disc,
+    .circle-transition-overlay.is-animating.is-entering .circle-transition-disc {
         transition: none !important;
+        animation: none !important;
     }
 }
